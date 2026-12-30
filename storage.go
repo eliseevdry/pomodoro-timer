@@ -18,12 +18,28 @@ type persistedTasks struct {
 }
 
 func defaultTasksFilePath() (string, error) {
-	home, err := os.UserHomeDir()
+	const filename = "pomodoro-tasks.csv"
+
+	executable, err := os.Executable()
 	if err != nil {
-		return "", fmt.Errorf("find home directory: %w", err)
+		return "", fmt.Errorf("find executable: %w", err)
+	}
+	executable, err = filepath.EvalSymlinks(executable)
+	if err != nil {
+		return "", fmt.Errorf("resolve executable path: %w", err)
 	}
 
-	return filepath.Join(home, "Downloads", "pomodoro-tasks.csv"), nil
+	dir := filepath.Dir(executable)
+	_, err = os.Stat(filepath.Join(dir, "go.mod"))
+	if errors.Is(err, os.ErrNotExist) {
+		// go run builds a temporary executable and keeps the project's working directory.
+		return filepath.Abs(filename)
+	}
+	if err != nil {
+		return "", fmt.Errorf("check project directory: %w", err)
+	}
+
+	return filepath.Join(dir, filename), nil
 }
 
 func loadTasksCSV(path string) (persistedTasks, error) {

@@ -29,6 +29,10 @@ go.work.sum
 # env file
 .env
 
+# Local task data
+/pomodoro-tasks.csv
+/.pomodoro-tasks-*.csv
+
 # Editor/IDE
 .idea/
 .vscode/
